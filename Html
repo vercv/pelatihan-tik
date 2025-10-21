@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jadwal Harianku — Demo</title>
+  <style>
+    :root{
+      --bg:#eef6fb; --card:#ffffff; --accent:#3aa6ff; --muted:#6b7280; --success:#10b981; --danger:#ef4444;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      background: linear-gradient(180deg,#e8f5ff 0%, #f8fcff 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#0f172a;
+    }
+    .container{
+      width:100%;
+      max-width:1050px;
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap:22px;
+      align-items:start;
+    }
+
+    /* LEFT: login + add form */
+    .panel{
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow: 0 6px 18px rgba(11,20,36,0.06);
+      border:1px solid rgba(15,23,42,0.04);
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center; margin-bottom:12px;
+    }
+    .logo{
+      height:46px; width:46px; border-radius:10px; background:linear-gradient(135deg,var(--accent),#6dd1ff);
+      display:flex; align-items:center; justify-content:center; color:white; font-weight:700;
+      box-shadow: 0 6px 18px rgba(58,166,255,0.18);
+    }
+    h1{font-size:18px;margin:0}
+    p.sub{color:var(--muted); font-size:13px; margin:6px 0 14px}
+
+    label{font-size:13px; display:block; margin-top:10px; color:#0f172a}
+    input[type="text"], input[type="date"], input[type="time"], select, textarea{
+      width:100%; padding:10px 12px; margin-top:6px;
+      border-radius:8px; border:1px solid #e6eef8; background:linear-gradient(180deg,#fff,#fbfdff);
+      font-size:14px; outline:none;
+      box-shadow: inset 0 1px 0 rgba(0,0,0,0.02);
+    }
+    textarea{resize:vertical; min-height:70px}
+    .btn{
+      display:inline-block; padding:10px 14px; border-radius:10px; border:none; cursor:pointer;
+      background:var(--accent); color:white; font-weight:600; margin-top:12px;
+    }
+    .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(58,166,255,0.15)}
+    .muted{color:var(--muted); font-size:13px}
+
+    /* RIGHT: list */
+    .list-panel{
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .toolbar{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .search{
+      display:flex; gap:8px; align-items:center;
+    }
+    .search input{width:220px}
+    .filters{display:flex; gap:8px; align-items:center}
+    .chip{
+      padding:8px 10px; border-radius:999px; background:#f3f7fb; font-weight:600; font-size:13px; color:#0f172a;
+      border:1px solid rgba(15,23,42,0.03); cursor:pointer;
+    }
+    .chip.active{background:var(--accent); color:white; box-shadow: 0 6px 16px rgba(58,166,255,0.15)}
+
+    .card{
+      background:var(--card); padding:14px; border-radius:12px; box-shadow: 0 6px 18px rgba(11,20,36,0.04);
+      border:1px solid rgba(15,23,42,0.03);
+    }
+    .items{display:flex; flex-direction:column; gap:10px; margin-top:8px}
+    .item{
+      display:flex; align-items:center; justify-content:space-between; padding:10px; border-radius:10px;
+      border:1px dashed rgba(15,23,42,0.03); background:linear-gradient(180deg,#fff,#fcfdff);
+    }
+    .left{display:flex; gap:12px; align-items:center}
+    .badge{width:56px; min-width:56px; padding:8px; border-radius:8px; background:#f0f9ff; text-align:center; font-weight:700; color:var(--accent)}
+    .meta{font-size:14px}
+    .meta small{display:block;color:var(--muted); font-size:12px}
+    .actions{display:flex; gap:8px; align-items:center}
+    .icon-btn{border:none; background:transparent; cursor:pointer; padding:8px; border-radius:8px}
+    .icon-btn.edit{background:linear-gradient(180deg,#f8fbff,#fff); border:1px solid rgba(15,23,42,0.03)}
+    .empty{color:var(--muted); text-align:center; padding:24px 0}
+
+    footer.info{margin-top:10px; font-size:13px; color:var(--muted)}
+
+    @media (max-width:920px){
+      .container{grid-template-columns:1fr; padding:12px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- LEFT -->
+    <div class="panel" id="leftPanel">
+      <div class="brand">
+        <div class="logo">JH</div>
+        <div>
+          <h1>Jadwal Harianku</h1>
+          <p class="sub">Aplikasi demo untuk menambah, mengedit, menghapus, dan menyaring jadwal harian.</p>
+        </div>
+      </div>
+
+      <!-- Login -->
+      <div id="loginBox" class="">
+        <label for="username">Masuk sebagai (nama)</label>
+        <input id="username" type="text" placeholder="Masukkan namamu..." />
+        <button id="btnLogin" class="btn">Masuk</button>
+        <p class="muted" style="margin-top:10px">brow.</p>
+      </div>
+
+      <!-- Add/Edit Form -->
+      <div id="formBox" style="display:none; margin-top:12px;">
+        <h3 id="formTitle">Tambah Jadwal</h3>
+        <label for="title">Judul</label>
+        <input id="title" type="text" placeholder="Mis: Matematika, Latihan, Rapat" />
+        <label for="date">Tanggal</label>
+        <input id="date" type="date" />
+        <label for="time">Waktu</label>
+        <input id="time" type="time" />
+        <label for="category">Kategori</label>
+        <select id="category">
+          <option value="Umum">Umum</option>
+          <option value="Sekolah">Sekolah</option>
+          <option value="Kerja">Kerja</option>
+          <option value="Pribadi">Pribadi</option>
+        </select>
+        <label for="note">Catatan (opsional)</label>
+        <textarea id="note" placeholder="Catatan tambahan..."></textarea>
+
+        <div style="display:flex; gap:8px;">
+          <button id="saveBtn" class="btn">Simpan</button>
+          <button id="cancelEdit" class="btn ghost">Batal</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Perubahan tersimpan otomatis di browser.</p>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="list-panel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" type="text" placeholder="Cari judul atau catatan..." />
+            <button id="newBtn" class="chip">+ Jadwal Baru</button>
+          </div>
+          <div class="filters">
+            <div id="filterAll" class="chip active">Semua</div>
+            <div data-cat="Sekolah" class="chip">Sekolah</div>
+            <div data-cat="Kerja" class="chip">Kerja</div>
+            <div data-cat="Pribadi" class="chip">Pribadi</div>
+          </div>
+        </div>
+
+        <div id="itemsContainer" class="items" style="margin-top:12px">
+          <div class="empty">Belum ada jadwal. Tambah jadwal menggunakan tombol "Jadwal Baru".</div>
+        </div>
+
+        <footer class="info">Tip: klik edit untuk mengubah detail, klik X untuk menghapus.</footer>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button id="exportBtn" class="btn ghost">Export JSON</button>
+        <button id="importBtn" class="btn ghost">Import JSON</button>
+        <input id="fileInput" type="file" accept=".json" style="display:none" />
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Simple SPA behavior + localStorage persistence
+    const $ = id => document.getElementById(id);
+    const loginBox = $('loginBox');
+    const formBox = $('formBox');
+    const usernameInput = $('username');
+    const btnLogin = $('btnLogin');
+    const newBtn = $('newBtn');
+    const saveBtn = $('saveBtn');
+    const cancelEdit = $('cancelEdit');
+    const itemsContainer = $('itemsContainer');
+    const searchInput = $('searchInput');
+    const chips = document.querySelectorAll('.chip[data-cat], #filterAll');
+    const exportBtn = $('exportBtn');
+    const importBtn = $('importBtn');
+    const fileInput = $('fileInput');
+
+    let currentUser = localStorage.getItem('jh_username') || '';
+    let jadwals = JSON.parse(localStorage.getItem('jh_items') || '[]');
+    let editingId = null;
+    let activeFilter = 'Semua';
+
+    // init
+    function init(){
+      if(currentUser){
+        usernameInput.value = currentUser;
+        showFormBox(true);
+      }else{
+        showFormBox(false);
+      }
+      renderList();
+    }
+
+    function showFormBox(show){
+      loginBox.style.display = show ? 'none' : 'block';
+      formBox.style.display = show ? 'block' : 'none';
+    }
+
+    btnLogin.addEventListener('click', ()=> {
+      const name = usernameInput.value.trim();
+      if(!name){ alert('Masukkan nama sebelum masuk.'); return; }
+      currentUser = name;
+      localStorage.setItem('jh_username', name);
+      showFormBox(true);
+    });
+
+    newBtn.addEventListener('click', ()=> {
+      editingId = null;
+      resetForm();
+      $('formTitle').textContent = 'Tambah Jadwal';
+      // show left panel form on small screens by scrolling
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    cancelEdit.addEventListener('click', ()=> {
+      resetForm();
+    });
+
+    function resetForm(){
+      $('title').value = '';
+      $('date').value = '';
+      $('time').value = '';
+      $('category').value = 'Umum';
+      $('note').value = '';
+      editingId = null;
+      $('formTitle').textContent = 'Tambah Jadwal';
+    }
+
+    saveBtn.addEventListener('click', ()=> {
+      const title = $('title').value.trim();
+      const date = $('date').value;
+      const time = $('time').value;
+      const category = $('category').value;
+      const note = $('note').value.trim();
+
+      if(!title || !date){ alert('Judul dan tanggal wajib diisi.'); return; }
+
+      if(editingId){
+        // update
+        const idx = jadwals.findIndex(i => i.id === editingId);
+        if(idx >= 0){
+          jadwals[idx] = {...jadwals[idx], title, date, time, category, note, updatedAt: new Date().toISOString()};
+        }
+      } else {
+        // new
+        const item = {
+          id: 'j' + Date.now() + Math.floor(Math.random()*900),
+          title, date, time, category, note,
+          createdAt: new Date().toISOString()
+        };
+        jadwals.push(item);
+      }
+      saveAndRender();
+      resetForm();
+    });
+
+    function saveAndRender(){
+      localStorage.setItem('jh_items', JSON.stringify(jadwals));
+      renderList();
+    }
+
+    function renderList(){
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = jadwals
+        .slice()
+        .sort((a,b)=> new Date(a.date+' '+(a.time||'00:00')) - new Date(b.date+' '+(b.time||'00:00')))
+        .filter(it => {
+          if(activeFilter !== 'Semua' && it.category !== activeFilter) return false;
+          if(!q) return true;
+          return it.title.toLowerCase().includes(q) || (it.note||'').toLowerCase().includes(q);
+        });
+
+      itemsContainer.innerHTML = '';
+      if(filtered.length === 0){
+        const empty = document.createElement('div'); empty.className='empty';
+        empty.textContent = 'Tidak ada jadwal sesuai filter / pencarian.';
+        itemsContainer.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(it => {
+        const item = document.createElement('div'); item.className='item';
+        const left = document.createElement('div'); left.className='left';
+        const badge = document.createElement('div'); badge.className='badge';
+        const dateObj = new Date(it.date + 'T' + (it.time || '00:00'));
+        const dStr = dateObj.toLocaleDateString('id-ID', {weekday:'short', day:'2-digit', month:'short'});
+        badge.innerHTML = `<div style="font-size:12px">${dStr}</div><div style="font-size:11px;color:var(--muted);font-weight:600">${it.category}</div>`;
+
+        const meta = document.createElement('div'); meta.className='meta';
+        meta.innerHTML = `<div style="font-weight:700">${escapeHtml(it.title)}</div>
+                          <small>${it.date}${it.time ? ' • ' + it.time : ''} — ${escapeHtml(it.note||'')}</small>`;
+
+        left.appendChild(badge);
+        left.appendChild(meta);
+
+        const actions = document.createElement('div'); actions.className='actions';
+        const editBtn = document.createElement('button'); editBtn.className='icon-btn edit';
+        editBtn.title = 'Edit';
+        editBtn.innerHTML = '✏️';
+        editBtn.addEventListener('click', ()=> startEdit(it.id));
+
+        const delBtn = document.createElement('button'); delBtn.className='icon-btn';
+        delBtn.title = 'Hapus';
+        delBtn.innerHTML = '✖️';
+        delBtn.addEventListener('click', ()=> {
+          if(confirm('Hapus jadwal "' + it.title + '"?')) {
+            jadwals = jadwals.filter(x => x.id !== it.id);
+            saveAndRender();
+          }
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(left);
+        item.appendChild(actions);
+        itemsContainer.appendChild(item);
+      });
+    }
+
+    function startEdit(id){
+      const it = jadwals.find(x=>x.id===id);
+      if(!it) return;
+      editingId = id;
+      $('formTitle').textContent = 'Edit Jadwal';
+      $('title').value = it.title;
+      $('date').value = it.date;
+      $('time').value = it.time || '';
+      $('category').value = it.category || 'Umum';
+      $('note').value = it.note || '';
+      // scroll to form (useful in mobile)
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // search/filter
+    searchInput.addEventListener('input', ()=> renderList());
+    document.querySelectorAll('.chip').forEach(ch => {
+      ch.addEventListener('click', ()=> {
+        // remove active from group
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        activeFilter = ch.id === 'filterAll' ? 'Semua' : ch.dataset.cat || 'Semua';
+        renderList();
+      });
+    });
+
+    // export / import
+    exportBtn.addEventListener('click', ()=> {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        user: currentUser || '',
+        items: jadwals
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'jadwal_harianku_export.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', async (e)=> {
+      const f = e.target.files[0];
+      if(!f) return;
+      try{
+        const txt = await f.text();
+        const data = JSON.parse(txt);
+        if(!Array.isArray(data.items)) throw new Error('Format tidak valid');
+        // simple merge: append imported items (avoid id conflict by regenerating ids)
+        const imported = data.items.map(it => ({...it, id: 'j' + Date.now() + Math.floor(Math.random()*9000)}));
+        jadwals = jadwals.concat(imported);
+        saveAndRender();
+        alert('Import berhasil: ' + imported.length + ' item ditambahkan.');
+      }catch(err){
+        alert('Gagal import: ' + err.message);
+      }
+      fileInput.value = '';
+    });
+
+    // html escaping helper
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // init load
+    init();
+  </script>
+</body>
+</html>
